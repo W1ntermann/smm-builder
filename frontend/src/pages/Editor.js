@@ -444,63 +444,71 @@ const Editor = ({ user, onLogout }) => {
 
         {/* Canvas */}
         <main className="flex-1 flex items-center justify-center p-8 overflow-auto" data-testid="canvas-area">
-          <div className="bg-white rounded-xl shadow-2xl" style={{ width: canvasSize.width, height: canvasSize.height }}>
-            <Stage
-              width={canvasSize.width}
-              height={canvasSize.height}
-              ref={stageRef}
-              onMouseDown={(e) => {
-                const clickedOnEmpty = e.target === e.target.getStage();
-                if (clickedOnEmpty) {
-                  setSelectedId(null);
+          <Stage
+            width={canvasSize.width}
+            height={canvasSize.height}
+            ref={stageRef}
+            className="bg-white rounded-xl shadow-2xl"
+            onMouseDown={(e) => {
+              const clickedOnEmpty = e.target === e.target.getStage();
+              if (clickedOnEmpty) {
+                setSelectedId(null);
+              }
+            }}
+          >
+            <Layer>
+              {/* Background */}
+              <Rect
+                x={0}
+                y={0}
+                width={canvasSize.width}
+                height={canvasSize.height}
+                fill="white"
+              />
+              
+              {elements.map((element) => {
+                if (element.type === 'rect') {
+                  return (
+                    <Rect
+                      key={element.id}
+                      id={element.id}
+                      {...element}
+                      onClick={() => setSelectedId(element.id)}
+                      onTap={() => setSelectedId(element.id)}
+                      onDragEnd={(e) => {
+                        updateElement(element.id, {
+                          x: e.target.x(),
+                          y: e.target.y()
+                        });
+                      }}
+                    />
+                  );
                 }
-              }}
-            >
-              <Layer>
-                {elements.map((element) => {
-                  if (element.type === 'rect') {
-                    return (
-                      <Rect
-                        key={element.id}
-                        id={element.id}
-                        {...element}
-                        onClick={() => setSelectedId(element.id)}
-                        onTap={() => setSelectedId(element.id)}
-                        onDragEnd={(e) => {
-                          updateElement(element.id, {
-                            x: e.target.x(),
-                            y: e.target.y()
-                          });
-                        }}
-                      />
-                    );
-                  }
-                  if (element.type === 'text') {
-                    return (
-                      <Text
-                        key={element.id}
-                        id={element.id}
-                        {...element}
-                        onClick={() => setSelectedId(element.id)}
-                        onTap={() => setSelectedId(element.id)}
-                        onDragEnd={(e) => {
-                          updateElement(element.id, {
-                            x: e.target.x(),
-                            y: e.target.y()
-                          });
-                        }}
-                      />
-                    );
-                  }
-                  if (element.type === 'image') {
-                    return <ImageElement key={element.id} element={element} updateElement={updateElement} setSelectedId={setSelectedId} />;
-                  }
-                  return null;
-                })}
-                <Transformer ref={transformerRef} />
-              </Layer>
-            </Stage>
-          </div>
+                if (element.type === 'text') {
+                  return (
+                    <Text
+                      key={element.id}
+                      id={element.id}
+                      {...element}
+                      onClick={() => setSelectedId(element.id)}
+                      onTap={() => setSelectedId(element.id)}
+                      onDragEnd={(e) => {
+                        updateElement(element.id, {
+                          x: e.target.x(),
+                          y: e.target.y()
+                        });
+                      }}
+                    />
+                  );
+                }
+                if (element.type === 'image') {
+                  return <ImageElement key={element.id} element={element} updateElement={updateElement} setSelectedId={setSelectedId} />;
+                }
+                return null;
+              })}
+              <Transformer ref={transformerRef} />
+            </Layer>
+          </Stage>
         </main>
       </div>
 
